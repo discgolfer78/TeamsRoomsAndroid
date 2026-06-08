@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="author" content="Mark Layton">
+<meta name="description" content="A step-by-step Cloud Engineer field guide to deploying 6 Android Microsoft Teams Rooms (Shure + Logitech) with Teams Rooms Pro, Intune, and Entra ID for InfoComm 2026 — including the onsite-technician handoff and PowerShell 7 automation.">
+<title>Deploying 6 Android Teams Rooms for InfoComm 2026 — A Cloud Engineer + Onsite Tech Field Guide</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --ink: #1a2233;
+    --ink-soft: #475066;
+    --muted: #6b7689;
+    --brand: #2a5bd7;
+    --brand-deep: #1b3a8f;
+    --accent: #00a3a3;
+    --line: #e2e7f0;
+    --code-bg: #0f1729;
+    --code-ink: #e6edf6;
+    --code-key: #7aa2f7;
+    --code-str: #9ece6a;
+    --code-cmt: #5c6a82;
+    --warn-bg: #fff7e6;
+    --warn-line: #f0a500;
+    --tip-bg: #e8f7f3;
+    --tip-line: #00a3a3;
+    --danger-bg: #fdeceb;
+    --danger-line: #d9483b;
+    --hand-bg: #eef3ff;
+    --hand-line: #2a5bd7;
+    --radius: 12px;
+    --maxw: 880px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f1a;
+      --surface: #131a2a;
+      --ink: #e6edf6;
+      --ink-soft: #b8c2d4;
+      --muted: #8c97ab;
+      --brand: #6f9bff;
+      --brand-deep: #9db8ff;
+      --accent: #36d6c3;
+      --line: #243049;
+      --warn-bg: #2a2310;
+      --warn-line: #f0a500;
+      --tip-bg: #0e2a27;
+      --tip-line: #36d6c3;
+      --danger-bg: #2c1513;
+      --danger-line: #ff7a6b;
+      --hand-bg: #15203b;
+      --hand-line: #6f9bff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* Hero */
+  header.hero {
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand) 60%, var(--accent));
+    color: #fff;
+    padding: 56px 0 48px;
+  }
+  header.hero .wrap { padding-top: 0; }
+  .eyebrow {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  header.hero h1 {
+    font-size: 2.15rem;
+    line-height: 1.18;
+    margin: 0 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  header.hero p.sub {
+    font-size: 1.12rem;
+    margin: 0 0 26px;
+    color: rgba(255,255,255,0.92);
+    max-width: 70ch;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.95);
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 18px;
+  }
+  .byline strong { font-weight: 700; }
+  .byline .dot { opacity: 0.6; }
+
+  main { padding: 14px 0 60px; }
+  section { background: transparent; }
+  h2 {
+    font-size: 1.5rem;
+    margin: 46px 0 6px;
+    padding-top: 10px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  h2 .num {
+    display: inline-grid;
+    place-items: center;
+    width: 34px; height: 34px;
+    background: var(--brand);
+    color: #fff;
+    border-radius: 9px;
+    font-size: 0.95rem;
+    margin-inline-end: 10px;
+    vertical-align: middle;
+  }
+  h3 { font-size: 1.15rem; margin: 30px 0 8px; font-weight: 700; }
+  p { margin: 12px 0; color: var(--ink-soft); }
+  a { color: var(--brand); }
+  ul, ol { color: var(--ink-soft); padding-inline-start: 22px; }
+  li { margin: 6px 0; }
+  strong { color: var(--ink); }
+
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  /* Callouts */
+  .callout {
+    border-inline-start: 4px solid var(--line);
+    background: var(--surface);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-size: 0.98rem;
+  }
+  .callout .label {
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .callout p { margin: 4px 0; }
+  .callout.tip { background: var(--tip-bg); border-color: var(--tip-line); }
+  .callout.tip .label { color: var(--tip-line); }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+  .callout.warn .label { color: var(--warn-line); }
+  .callout.danger { background: var(--danger-bg); border-color: var(--danger-line); }
+  .callout.danger .label { color: var(--danger-line); }
+  .callout.hand { background: var(--hand-bg); border-color: var(--hand-line); }
+  .callout.hand .label { color: var(--hand-line); }
+
+  /* Code */
+  .code-card {
+    background: var(--code-bg);
+    border-radius: var(--radius);
+    margin: 18px 0 26px;
+    overflow: hidden;
+    border: 1px solid #1e293f;
+  }
+  .code-card .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: #0a1020;
+    border-bottom: 1px solid #1e293f;
+    font-size: 0.78rem;
+    color: #8b99b8;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .code-card .bar .ps {
+    margin-inline-start: auto;
+    color: #7aa2f7;
+    font-weight: 700;
+  }
+  .copy-btn {
+    margin-inline-start: 12px;
+    background: rgba(122,162,247,0.12);
+    color: #9db8ff;
+    border: 1px solid rgba(122,162,247,0.4);
+    border-radius: 6px;
+    padding: 3px 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.4;
+    flex: none;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .copy-btn:hover { background: rgba(122,162,247,0.24); color: #cdddff; }
+  .copy-btn:focus-visible { outline: 2px solid #7aa2f7; outline-offset: 2px; }
+  .copy-btn.copied {
+    background: rgba(158,206,106,0.18);
+    color: #b6e58a;
+    border-color: rgba(158,206,106,0.5);
+  }
+  /* When a copy button is present, let the PS badge sit next to it (not pushed to the far edge) */
+  .code-card .bar.has-copy .ps { margin-inline-start: auto; }
+  @media print { .copy-btn { display: none; } }
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    color: var(--code-ink);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+  code.inline {
+    background: rgba(127,127,127,0.16);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.88em;
+    color: var(--ink);
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 18px 0 26px; border-radius: var(--radius); border: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; background: var(--surface); }
+  th, td { text-align: start; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: rgba(42,91,215,0.08); font-weight: 700; color: var(--ink); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  td code { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size: 0.86em; }
+
+  /* Cast cards */
+  .cast { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 22px 0; }
+  .cast .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .cast .card h4 { margin: 0 0 4px; font-size: 1.05rem; color: var(--ink); }
+  .cast .card .role { color: var(--brand); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .cast .card p { margin: 8px 0 0; font-size: 0.95rem; }
+
+  /* TOC */
+  .toc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; margin: 28px 0; }
+  .toc h3 { margin: 0 0 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .toc ol { columns: 2; column-gap: 30px; margin: 0; font-size: 0.92rem; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Step meta chip */
+  .stepmeta { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+
+  hr.div { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+
+  footer { background: var(--surface); border-top: 1px solid var(--line); padding: 36px 0 50px; }
+  footer h3 { margin-top: 0; }
+  footer .refs li { margin: 8px 0; font-size: 0.92rem; }
+  footer .fineprint { color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+
+  @media (max-width: 680px) {
+    header.hero h1 { font-size: 1.7rem; }
+    .cast { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    body { font-size: 16px; }
+  }
+  @media print {
+    header.hero { background: var(--brand-deep) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .code-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Microsoft Teams Rooms &middot; Intune &middot; Entra ID</span>
+    <h1>Deploying 6 Android Teams Rooms for InfoComm 2026: A Cloud Engineer &amp; Onsite-Tech Field Guide</h1>
+    <p class="sub">How a Microsoft Cloud Engineer stands up six Shure and Logitech Android Microsoft Teams Rooms (MTR) devices with Teams Rooms Pro, Intune, and Entra ID — then hands off a clean, MFA-ready package to the onsite technician so the show-floor deployment at InfoComm 2026 is fast and friction-free.</p>
+    <div class="byline">
+      <span><strong>Mark Layton</strong> — Solutions Architect - Microsoft Cloud </span>
+      <span class="dot">&bull;</span>
+      <span>The Avail Group, Inc.</span>
+      <span class="dot">&bull;</span>
+      <span>June 2026</span>
+      <span class="dot">&bull;</span>
+      <span>~18 steps &middot; 13 PowerShell 7 blocks</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <p class="lede">Every great on-site AV deployment is really two jobs stitched together: the <strong>cloud configuration</strong> that happens quietly in the admin portals beforehand, and the <strong>physical install</strong> that happens under pressure on the show floor. This guide walks through both — and, more importantly, the <strong>handoff between them</strong>.</p>
+
+  <p>The scenario is real-world: six Android-based Microsoft Teams Rooms devices — a mix of <strong>Shure</strong> and <strong>Logitech</strong> hardware — destined for the TD SYNNEX presence at <strong>InfoComm 2026 (June 17–19, 2026, Las Vegas Convention Center)</strong>. As the Solutions Architect, I (Mark) build and validate every resource account, license, calendar setting, MFA exclusion, and Intune enrollment policy in advance. My onsite technician, <strong>Jon</strong>, walks the floor with nothing but a list of usernames and passwords and signs each device in cleanly — no MFA prompts, no licensing surprises, no calls back to the cloud team.</p>
+
+  <p>That seamlessness is the whole point. Below is exactly how it’s done, portal by portal and cmdlet by cmdlet, cross-referenced against Microsoft’s official deployment documentation.</p>
+
+  <div class="cast">
+    <div class="card">
+      <span class="role">The Solutions Architect</span>
+      <h4>Mark Layton</h4>
+      <p>Builds resource accounts, assigns Teams Rooms Pro, configures Exchange calendar processing, sets MFA exclusions in Entra ID, and prepares Intune AOSP enrollment. Owns everything <em>before</em> the device powers on.</p>
+    </div>
+    <div class="card">
+      <span class="role">The Onsite Technician</span>
+      <h4>Jon — Onsite Tech</h4>
+      <p>Physically racks and cables the six Shure/Logitech MTR devices on the show floor, signs each into its resource account, verifies the room, and brings back action items. Owns everything <em>at the device</em>.</p>
+    </div>
+  </div>
+
+  <div class="callout hand">
+    <span class="label">The handoff, in one line</span>
+    <p>The Cloud Engineer’s success metric is simple: <strong>Jon should be able to sign every device in on the first try, from the show floor, with zero help-desk friction.</strong> Every step below is in service of that goal.</p>
+  </div>
+
+  <div class="toc">
+    <h3>What this guide covers</h3>
+    <ol>
+      <li><a href="#prereqs">Prerequisites &amp; licensing</a></li>
+      <li><a href="#accounts">The 6 resource accounts</a></li>
+      <li><a href="#step1">Create the template account</a></li>
+      <li><a href="#step2">Reset password</a></li>
+      <li><a href="#step3">Assign Teams Rooms Pro</a></li>
+      <li><a href="#step4">Password never expires</a></li>
+      <li><a href="#step5">UPN / SMTP match</a></li>
+      <li><a href="#step6">Calendar processing</a></li>
+      <li><a href="#step7">Time zone (Pacific)</a></li>
+      <li><a href="#step8">Capacity &amp; place metadata</a></li>
+      <li><a href="#step9">MFA exclusion in Entra ID</a></li>
+      <li><a href="#step10">Intune AOSP enrollment</a></li>
+      <li><a href="#step11">The template, recapped</a></li>
+      <li><a href="#step12">Clone 5 more accounts</a></li>
+      <li><a href="#step13">Verify the clones</a></li>
+      <li><a href="#step14">Sync the MTR Pro portal</a></li>
+      <li><a href="#step15">Standardize passwords</a></li>
+      <li><a href="#step16">Booking auto-reply</a></li>
+      <li><a href="#step17">Send credentials to Jon</a></li>
+      <li><a href="#step18">Delegate Jon’s admin rights</a></li>
+      <li><a href="#verify">Sign-in test &amp; post-deploy checks</a></li>
+    </ol>
+  </div>
+
+  <div class="callout danger">
+    <span class="label">Security note before we start</span>
+    <p>This guide uses the placeholder tenant <code class="inline">yourtenant.onmicrosoft.com</code> and demo room aliases. In the original lab these were <strong>demo devices</strong>, so a single shared password was used to make the onsite team’s life easier. <strong>For production, use a unique strong password per resource account</strong>, store them in a secret manager, and rotate after the event.</p>
+  </div>
+
+  <hr class="div">
+
+  <!-- PREREQS -->
+  <section id="prereqs">
+    <h2>Prerequisites &amp; licensing (read this first)</h2>
+    <p>Before touching a single cmdlet, confirm you have the right tools and the right license tier. The license tier is not optional trivia — it directly determines whether Jon’s devices can even enroll.</p>
+    <ul>
+      <li><strong>PowerShell 7</strong> (run elevated) with the <strong>Microsoft Graph</strong> and <strong>Exchange Online Management</strong> modules installed.</li>
+      <li><strong>Admin rights:</strong> I run as Global Administrator in the lab. The least-privilege equivalent for these tasks is <strong>User Administrator + Exchange Online Administrator + Cloud Application Administrator</strong> (add <strong>Conditional Access Administrator</strong> for the MFA-exclusion step).</li>
+      <li><strong>Teams Rooms Pro</strong> license available to assign to each resource account.</li>
+    </ul>
+
+    <div class="callout warn">
+      <span class="label">Why Pro, not Basic</span>
+      <p>Per Microsoft’s licensing guidance, <strong>Teams Rooms Pro includes Entra ID P1 and Microsoft Intune rights; Teams Rooms Basic does not include Intune enrollment rights.</strong> Because we enroll these Android devices into Intune (and gate them with Conditional Access), <strong>each room must carry a Teams Rooms Pro license</strong> or enrollment will fail. This is the single most common “why won’t it sign in?” root cause.</p>
+    </div>
+
+    <h3>The naming + targeting strategy</h3>
+    <p>Two design decisions make the whole fleet manageable:</p>
+    <ul>
+      <li><strong>Department attribute as a dynamic-group anchor.</strong> Every one of the six resource accounts gets <code class="inline">Department = "Resource Account for MTR"</code>. A dynamic Entra group rule — <code class="inline">(user.department -eq "Resource Account for MTR")</code> — then captures all of them automatically, for both Windows and Android rooms. That group is what we exclude from MFA.</li>
+      <li><strong>A device security group for Intune policy.</strong> A second group, <code class="inline">MTRoA_Devices</code>, is the catch-all that the Android MTR compliance/configuration policies target once the devices enroll.</li>
+    </ul>
+    <div class="callout tip">
+      <span class="label">The "A" template trick</span>
+      <p>The first account — <code class="inline">Shure_Conference_RoomA</code> — is intentional. The trailing <strong>"A" = Android</strong>, and this account becomes the <strong>golden template</strong>. We perfect it once, then clone five identical siblings from it with PowerShell. Configure once, replicate five times.</p>
+    </div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section id="accounts">
+    <h2>The 6 resource accounts</h2>
+    <p>Here is the full roster Jon receives. Five are standard Microsoft Teams Rooms on Android (MTRoA); one is the Shure Intellimix Bar Pro, which runs on the MDEP/Android platform.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Resource account (UPN / SMTP)</th><th>Device / platform</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>Shure_Conference_RoomA@yourtenant.onmicrosoft.com</code></td><td>Shure Intellimix Bar Pro (MDEP/Android) — <strong>template</strong></td></tr>
+          <tr><td>2</td><td><code>LogiLounge_Conference@yourtenant.onmicrosoft.com</code></td><td>Logitech — MTRoA</td></tr>
+          <tr><td>3</td><td><code>LogiLounge_Express_Install@yourtenant.onmicrosoft.com</code></td><td>Logitech — MTRoA</td></tr>
+          <tr><td>4</td><td><code>LogiLounge_Main@yourtenant.onmicrosoft.com</code></td><td>Logitech — MTRoA</td></tr>
+          <tr><td>5</td><td><code>LogiLounge_Rally_Board@yourtenant.onmicrosoft.com</code></td><td>Logitech — MTRoA</td></tr>
+          <tr><td>6</td><td><code>Microsoft_Express_Install_2@yourtenant.onmicrosoft.com</code></td><td>MTRoA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout hand">
+      <span class="label">Handoff artifact</span>
+      <p>This table — plus a password — is essentially the entire package Jon needs. Everything else in this guide exists to make sure that when Jon types these credentials into a device on the show floor, it just works.</p>
+    </div>
+  </section>
+
+  <hr class="div">
+
+  <!-- STEP 1 -->
+  <section id="step1">
+    <h2><span class="num">1</span>Create the resource account (template)</h2>
+    <p class="stepmeta">Portal: Microsoft 365 Admin Center + PowerShell &middot; Owner: Cloud Engineer</p>
+    <p>Create the first room mailbox in the <strong>Microsoft 365 Admin Center</strong> (or with PowerShell). This first account is your <strong>template</strong> — get it perfect, because steps 4–9 tune it and step 12 clones it. Set <code class="inline">Department = "Resource Account for MTR"</code> on this account so it lands in the dynamic MFA-exclusion group.</p>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step2">
+    <h2><span class="num">2</span>Reset the password (uncheck “require change”)</h2>
+    <p class="stepmeta">Portal: Microsoft 365 Admin Center &middot; Owner: Cloud Engineer</p>
+    <p>Reset the password and <strong>uncheck “Require this user to change their password when they first sign in.”</strong> A room device cannot interactively change a password at first logon — leaving this checked is a classic deployment blocker for the onsite tech.</p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step3">
+    <h2><span class="num">3</span>Assign Teams Rooms Pro to the resource account</h2>
+    <p class="stepmeta">Portal: Microsoft 365 Admin Center &middot; Owner: Cloud Engineer</p>
+    <p>Assign the <strong>Teams Rooms Pro</strong> license to the template account (set a <strong>Usage location</strong> first if prompted). As covered in the licensing callout above, Pro carries the Intune + Entra ID P1 rights these Android rooms require.</p>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="step4">
+    <h2><span class="num">4</span>Set password to never expire</h2>
+    <p class="stepmeta">Tooling: Elevated PowerShell 7 (Microsoft Graph) &middot; Owner: Cloud Engineer</p>
+    <p>Room accounts should not be caught by routine password-expiration policy mid-event. Connect to Graph, then read back the password policy to confirm <code class="inline">DisablePasswordExpiration</code> is in effect (<code class="inline">PasswordNeverExpires = True</code>).</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #1 — Connect to Microsoft Graph<span class="ps">PS 7</span></div>
+<pre>Connect-MgGraph -Scopes "User.ReadWrite.All"</pre>
+    </div>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #2 — Verify “password never expires”<span class="ps">PS 7</span></div>
+<pre>Get-MgUser -UserId "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" -Property UserPrincipalName,PasswordPolicies |
+Select-Object UserPrincipalName, @{Name="PasswordNeverExpires";Expression={$_.PasswordPolicies -contains "DisablePasswordExpiration"}}</pre>
+    </div>
+    <div class="callout tip">
+      <span class="label">Tip</span>
+      <p>If <code class="inline">PasswordNeverExpires</code> returns <code class="inline">False</code>, set it with <code class="inline">Update-MgUser -UserId &lt;upn&gt; -PasswordPolicies "DisablePasswordExpiration"</code>, then re-run #2 to confirm.</p>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section id="step5">
+    <h2><span class="num">5</span>Confirm UPN and primary SMTP match</h2>
+    <p class="stepmeta">Tooling: Exchange Online PowerShell &middot; Owner: Cloud Engineer</p>
+    <p>Teams Rooms sign-in expects the <strong>UPN and the primary SMTP address to be identical</strong>. A mismatch here is another silent sign-in failure on the floor. <strong>Match = True</strong> means you’re good.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #3 — UPN / SMTP match check (Match True = success)<span class="ps">PS 7</span></div>
+<pre>Connect-ExchangeOnline
+
+$Room = "Shure_Conference_RoomA@yourtenant.onmicrosoft.com"
+
+$Mailbox = Get-Mailbox -Identity $Room
+
+[PSCustomObject]@{
+    DisplayName        = $Mailbox.DisplayName
+    UserPrincipalName  = $Mailbox.UserPrincipalName
+    PrimarySmtpAddress = $Mailbox.PrimarySmtpAddress.ToString()
+    Match              = ($Mailbox.UserPrincipalName -ieq $Mailbox.PrimarySmtpAddress.ToString())
+}</pre>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section id="step6">
+    <h2><span class="num">6</span>Configure calendar processing</h2>
+    <p class="stepmeta">Tooling: Exchange Online PowerShell &middot; Owner: Cloud Engineer</p>
+    <p>This is what makes the room <em>book like a room</em>: auto-accept meeting requests, no double-booking, sensible booking window and duration, and preserved meeting subjects/bodies (important for a demo room you want to show off). Tune these to taste — this is a starting point.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #4 — Calendar processing<span class="ps">PS 7</span></div>
+<pre>Set-CalendarProcessing -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" `
+  -AutomateProcessing AutoAccept `
+  -AllowConflicts $false `
+  -BookingWindowInDays 180 `
+  -MaximumDurationInMinutes 1440 `
+  -AllowRecurringMeetings $true `
+  -DeleteSubject $false `
+  -DeleteComments $false `
+  -AddOrganizerToSubject $false `
+  -RemovePrivateProperty $false `
+  -ProcessExternalMeetingMessages $true</pre>
+    </div>
+    <div class="callout tip">
+      <span class="label">Why keep subjects &amp; comments</span>
+      <p><code class="inline">-DeleteSubject $false</code> and <code class="inline">-DeleteComments $false</code> keep the original meeting title and body on the room’s calendar — so the front-of-room display shows a real meeting name during the demo instead of a generic “Busy.”</p>
+    </div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section id="step7">
+    <h2><span class="num">7</span>Set the time zone (Pacific for Las Vegas)</h2>
+    <p class="stepmeta">Tooling: Exchange Online PowerShell &middot; Owner: Cloud Engineer</p>
+    <p>Always set the room’s time zone to the <strong>physical location of the device</strong>, not your home office. InfoComm 2026 is in Las Vegas, so these rooms run on <strong>Pacific Standard Time</strong>. Set it, then read it back to confirm.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #5 — Change &amp; verify time zone<span class="ps">PS 7</span></div>
+<pre># CHANGE TIMEZONE
+Set-MailboxRegionalConfiguration -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" -TimeZone "Pacific Standard Time"
+
+# CHECK TIMEZONE
+Get-MailboxRegionalConfiguration -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" |
+Select-Object Identity, TimeZone</pre>
+    </div>
+  </section>
+
+  <!-- STEP 8 -->
+  <section id="step8">
+    <h2><span class="num">8</span>Set room capacity &amp; place metadata</h2>
+    <p class="stepmeta">Tooling: Exchange Online PowerShell &middot; Owner: Cloud Engineer</p>
+    <p>Capacity and place metadata (building, floor) drive Room Finder and the new Places experience. Set the capacity on the mailbox, set the place attributes, then verify with <code class="inline">Get-Place</code>.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #6 — Capacity + place metadata<span class="ps">PS 7</span></div>
+<pre># Set the room capacity
+Set-Mailbox -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" -ResourceCapacity 10
+
+Set-Place -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" `
+  -Building "InfoComm 2026" `
+  -Floor 1 `
+  -Capacity 10
+
+Get-Place -Identity "Shure_Conference_RoomA@yourtenant.onmicrosoft.com" |
+Select-Object DisplayName, Building, Floor, Capacity</pre>
+    </div>
+  </section>
+
+  <!-- STEP 9 -->
+  <section id="step9">
+    <h2><span class="num">9</span>Exclude the room accounts from MFA in Entra ID</h2>
+    <p class="stepmeta">Portal: Microsoft Entra admin center (Conditional Access) &middot; Owner: Cloud Engineer</p>
+    <p>This is the step that most directly protects Jon from a bad day on the floor. Teams Rooms accounts use <strong>non-interactive sign-ins and cannot answer an interactive MFA prompt</strong> — so a room account caught by a “require MFA for all users” policy will simply fail to sign in. Microsoft’s documented, supported pattern is to put the room accounts in a group and <strong>exclude that group from the MFA Conditional Access policy</strong>.</p>
+    <p>We already engineered for this: the dynamic group rule below captures every account where <code class="inline">Department = "Resource Account for MTR"</code>. You can extend the rule with OEM logic (e.g., to also catch a “Shure” manufacturer signal) if you want a single group to span all OEMs:</p>
+
+    <div class="code-card">
+      <div class="bar">Entra ID — Dynamic membership rule (MTR resource accounts)<span class="ps">Rule</span></div>
+<pre>(user.department -eq "Resource Account for MTR")</pre>
+    </div>
+
+    <ol>
+      <li>In the <strong>Entra admin center</strong> &rarr; <strong>Groups</strong>, confirm the dynamic group (e.g. <code class="inline">MTR-CA-Bypass</code>) picks up all six accounts. This works for both Windows and Android rooms.</li>
+      <li>Go to <strong>Protection &rarr; Conditional Access &rarr; Policies</strong>, open your “require MFA” policy, and under <strong>Users &rarr; Exclude</strong>, add the group.</li>
+      <li>Confirm each room account now shows as excluded.</li>
+    </ol>
+
+    <div class="callout warn">
+      <span class="label">Keep accounts MFA-capable, just not MFA-prompted</span>
+      <p>The recommended posture is a “100% MFA” tenant where room accounts stay <strong>MFA-capable</strong> but are <strong>excluded from interactive MFA enforcement</strong> via a dedicated Conditional Access exclusion — rather than disabling Security Defaults tenant-wide. Auditors stay happy; rooms still sign in.</p>
+    </div>
+    <div class="callout danger">
+      <span class="label">Gotcha I hit on the sign-in test</span>
+      <p>On one account, the <a href="https://testconnectivity.microsoft.com/tests/TeamsMTRDeviceSignIn/input" target="_blank" rel="noopener">Teams Rooms sign-in test</a> revealed that to <strong>exclude the resource account from MFA the way Microsoft recommends</strong>, the account needed an <strong>Entra ID Workload Identities license</strong> assigned. If your exclusion isn’t taking effect, check for this licensing dependency before chasing ghosts.</p>
+    </div>
+    <div class="callout hand">
+      <span class="label">TODO for after deployment</span>
+      <p>Once Jon deploys all six, re-verify the dynamic device group actually captured the Shure device alongside the five others — if you added “Shure” manufacturer logic, confirm it resolved as expected. You can target all device policy to the Entra ID Dynamic device group(Apps...)</p>
+    </div>
+  </section>
+
+  <!-- STEP 10 -->
+  <section id="step10">
+    <h2><span class="num">10</span>Prepare Intune enrollment for the Teams Android devices</h2>
+    <p class="stepmeta">Portal: Microsoft Intune admin center &middot; Owner: Cloud Engineer</p>
+    <p>Teams Android devices (including MTR on Android) now enroll using <strong>AOSP (Android Open Source Project) Device Management</strong> — the legacy <strong>Device Administrator</strong> method is deprecated for these devices. Configure this <em>before</em> the devices arrive so they enroll automatically when Jon signs in.</p>
+    <ol>
+      <li>Open the <strong>Microsoft Intune admin center</strong>.</li>
+      <li>Go to <strong>Devices &rarr; Android</strong>.</li>
+      <li>Configure <strong>Android AOSP enrollment</strong> for Teams Android devices — create or confirm the <strong>AOSP enrollment profile</strong>.</li>
+      <li>Create <strong>compliance policies</strong> for Teams Android devices.</li>
+      <li><strong>Assign</strong> the enrollment and compliance policies to a group containing the room/resource accounts (and target device config at <code class="inline">MTRoA_Devices</code>).</li>
+    </ol>
+    <div class="callout warn">
+      <span class="label">License gate, restated</span>
+      <p>Confirm the <strong>Teams Rooms Pro</strong> license is assigned to each room <strong>before</strong> enrollment. Teams Rooms <strong>Basic does not include Intune enrollment rights</strong>, so a Basic-licensed room will not enroll — and Conditional Access will then block it.</p>
+    </div>
+  </section>
+
+  <!-- STEP 11 -->
+  <section id="step11">
+    <h2><span class="num">11</span>Recap: you now have one perfected template</h2>
+    <p class="stepmeta">Owner: Cloud Engineer</p>
+    <p>Everything from steps 1–10 has produced <strong>one fully configured Android MTR resource account</strong> — <code class="inline">Shure_Conference_RoomA</code>. This is your golden image for the directory. The next step replicates it.</p>
+  </section>
+
+  <!-- STEP 12 -->
+  <section id="step12">
+    <h2><span class="num">12</span>Clone 5 more resource accounts from the template</h2>
+    <p class="stepmeta">Tooling: Elevated PowerShell 7 (Exchange Online + Graph) &middot; Owner: Cloud Engineer</p>
+    <p>This is the workhorse script. It reads the template account’s mailbox, calendar processing, regional, place, license, and password-policy settings, then creates the other five accounts to match. Expect <strong>~3–5 minutes per account</strong>. You’ll be prompted once for an initial password (changed/standardized in step 15).</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #7 — Clone the template into 5 new room accounts<span class="ps">PS 7</span></div>
+<pre># Run in PowerShell 7
+
+# Connect to Exchange Online and Microsoft Graph
+Connect-ExchangeOnline
+
+Connect-MgGraph -Scopes `
+  "User.ReadWrite.All", `
+  "Directory.ReadWrite.All", `
+  "LicenseAssignment.ReadWrite.All", `
+  "Organization.Read.All"
+
+# Source/template room account
+$Source = "Shure_Conference_RoomA@yourtenant.onmicrosoft.com"
+
+# New Teams Rooms resource accounts to create
+$Targets = @(
+  "Microsoft_Express_Install_2@yourtenant.onmicrosoft.com",
+  "LogiLounge_Express_Install@yourtenant.onmicrosoft.com",
+  "LogiLounge_Rally_Board@yourtenant.onmicrosoft.com",
+  "LogiLounge_Conference@yourtenant.onmicrosoft.com",
+  "LogiLounge_Main@yourtenant.onmicrosoft.com"
+)
+
+# Enter the initial password for the new room accounts.
+# For production, unique passwords per account are best.
+$SecurePassword = Read-Host "Enter initial password for the new room accounts" -AsSecureString
+
+# Pull settings from the source/template account
+$SourceMailbox  = Get-Mailbox -Identity $Source
+$SourceCalProc  = Get-CalendarProcessing -Identity $Source
+$SourceRegional = Get-MailboxRegionalConfiguration -Identity $Source
+$SourcePlace    = Get-Place -Identity $Source
+$SourceUser     = Get-MgUser -UserId $Source -Property "UserPrincipalName,PasswordPolicies,UsageLocation,AssignedLicenses"
+
+# Helper: only add parameters that exist and have a value
+function Add-ParamIfValid {
+    param(
+        [string]$CmdletName,
+        [hashtable]$Hash,
+        [string]$ParamName,
+        $Value
+    )
+
+    $cmd = Get-Command $CmdletName -ErrorAction SilentlyContinue
+
+    if ($null -ne $cmd -and
+        $cmd.Parameters.ContainsKey($ParamName) -and
+        $null -ne $Value -and
+        "$Value" -ne "") {
+        $Hash[$ParamName] = $Value
+    }
+}
+
+foreach ($Target in $Targets) {
+
+    Write-Host "`nCreating and configuring $Target..." -ForegroundColor Cyan
+
+    $Alias = ($Target -split "@")[0]
+    $DisplayName = ($Alias -replace "_", " ")
+
+    # 1. Create the room mailbox/resource account
+    if (-not (Get-Mailbox -Identity $Target -ErrorAction SilentlyContinue)) {
+
+        New-Mailbox `
+          -MicrosoftOnlineServicesID $Target `
+          -Name $DisplayName `
+          -Alias $Alias `
+          -DisplayName $DisplayName `
+          -Room `
+          -EnableRoomMailboxAccount $true `
+          -RoomMailboxPassword $SecurePassword `
+          -PrimarySmtpAddress $Target
+
+        Write-Host "Created room mailbox: $Target"
+    }
+    else {
+        Write-Warning "$Target already exists. Skipping mailbox creation."
+    }
+
+    # 2. Wait for the Entra user object to be available in Graph
+    $NewUser = $null
+
+    for ($i = 1; $i -le 30; $i++) {
+        $NewUser = Get-MgUser -UserId $Target -ErrorAction SilentlyContinue
+        if ($NewUser) { break }
+        Start-Sleep -Seconds 10
+    }
+
+    if (-not $NewUser) {
+        Write-Warning "Could not find $Target in Graph yet. Skipping Graph settings for this account."
+        continue
+    }
+
+    # 3. Copy password policy and usage location
+    $UserUpdateParams = @{}
+
+    Add-ParamIfValid -CmdletName "Update-MgUser" -Hash $UserUpdateParams -ParamName "PasswordPolicies" -Value $SourceUser.PasswordPolicies
+
+    if ($SourceUser.UsageLocation) {
+        Add-ParamIfValid -CmdletName "Update-MgUser" -Hash $UserUpdateParams -ParamName "UsageLocation" -Value $SourceUser.UsageLocation
+    }
+    else {
+        # Required for license assignment in many tenants
+        Add-ParamIfValid -CmdletName "Update-MgUser" -Hash $UserUpdateParams -ParamName "UsageLocation" -Value "US"
+    }
+
+    if ($UserUpdateParams.Count -gt 0) {
+        Update-MgUser -UserId $Target @UserUpdateParams
+    }
+
+    # 4. Copy direct licenses from the source account
+    $SourceLicenses = @($SourceUser.AssignedLicenses)
+
+    if ($SourceLicenses.Count -gt 0) {
+        $AddLicenses = @(
+            $SourceLicenses | ForEach-Object {
+                @{
+                    SkuId = $_.SkuId
+                    DisabledPlans = @($_.DisabledPlans)
+                }
+            }
+        )
+
+        Set-MgUserLicense -UserId $Target -AddLicenses $AddLicenses -RemoveLicenses @()
+        Write-Host "Copied license assignment from $Source to $Target"
+    }
+    else {
+        Write-Warning "No direct licenses found on $Source. If licensing is group-based, add $Target to the same licensing group."
+    }
+
+    # 5. Copy mailbox-level settings
+    $MailboxParams = @{}
+
+    Add-ParamIfValid -CmdletName "Set-Mailbox" -Hash $MailboxParams -ParamName "ResourceCapacity" -Value $SourceMailbox.ResourceCapacity
+    Add-ParamIfValid -CmdletName "Set-Mailbox" -Hash $MailboxParams -ParamName "HiddenFromAddressListsEnabled" -Value $SourceMailbox.HiddenFromAddressListsEnabled
+    Add-ParamIfValid -CmdletName "Set-Mailbox" -Hash $MailboxParams -ParamName "MailTip" -Value $SourceMailbox.MailTip
+
+    for ($n = 1; $n -le 15; $n++) {
+        $attr = "CustomAttribute$n"
+        Add-ParamIfValid -CmdletName "Set-Mailbox" -Hash $MailboxParams -ParamName $attr -Value $SourceMailbox.$attr
+    }
+
+    if ($MailboxParams.Count -gt 0) {
+        Set-Mailbox -Identity $Target @MailboxParams
+    }
+
+    # 6. Copy calendar processing / booking settings
+    $CalProcParams = @{}
+
+    $CalProcProperties = @(
+        "AutomateProcessing", "AllowConflicts", "BookingWindowInDays",
+        "MaximumDurationInMinutes", "AllowRecurringMeetings", "EnforceSchedulingHorizon",
+        "ScheduleOnlyDuringWorkHours", "ConflictPercentageAllowed", "MaximumConflictInstances",
+        "ForwardRequestsToDelegates", "DeleteAttachments", "DeleteComments", "DeleteSubject",
+        "AddOrganizerToSubject", "DeleteNonCalendarItems", "RemovePrivateProperty",
+        "ProcessExternalMeetingMessages", "RemoveOldMeetingMessages", "AddNewRequestsTentatively",
+        "TentativePendingApproval", "EnableResponseDetails", "OrganizerInfo", "ResourceDelegates",
+        "BookInPolicy", "AllBookInPolicy", "RequestInPolicy", "AllRequestInPolicy",
+        "RequestOutOfPolicy", "AllRequestOutOfPolicy", "AddAdditionalResponse", "AdditionalResponse"
+    )
+
+    foreach ($prop in $CalProcProperties) {
+        Add-ParamIfValid -CmdletName "Set-CalendarProcessing" -Hash $CalProcParams -ParamName $prop -Value $SourceCalProc.$prop
+    }
+
+    if ($CalProcParams.Count -gt 0) {
+        Set-CalendarProcessing -Identity $Target @CalProcParams
+    }
+
+    # 7. Copy mailbox regional settings, including time zone
+    $RegionalParams = @{}
+
+    Add-ParamIfValid -CmdletName "Set-MailboxRegionalConfiguration" -Hash $RegionalParams -ParamName "Language" -Value $SourceRegional.Language
+    Add-ParamIfValid -CmdletName "Set-MailboxRegionalConfiguration" -Hash $RegionalParams -ParamName "TimeZone" -Value $SourceRegional.TimeZone
+    Add-ParamIfValid -CmdletName "Set-MailboxRegionalConfiguration" -Hash $RegionalParams -ParamName "DateFormat" -Value $SourceRegional.DateFormat
+    Add-ParamIfValid -CmdletName "Set-MailboxRegionalConfiguration" -Hash $RegionalParams -ParamName "TimeFormat" -Value $SourceRegional.TimeFormat
+
+    if ($RegionalParams.Count -gt 0) {
+        Set-MailboxRegionalConfiguration -Identity $Target @RegionalParams
+    }
+
+    # 8. Copy Place metadata: building, floor, capacity, devices, tags, etc.
+    $PlaceParams = @{}
+
+    $PlaceProperties = @(
+        "Building", "Floor", "FloorLabel", "Capacity", "City", "State",
+        "CountryOrRegion", "Street", "PostalCode", "Phone", "AudioDeviceName",
+        "DisplayDeviceName", "VideoDeviceName", "IsWheelChairAccessible",
+        "Tags", "Label", "MTREnabled"
+    )
+
+    foreach ($prop in $PlaceProperties) {
+        Add-ParamIfValid -CmdletName "Set-Place" -Hash $PlaceParams -ParamName $prop -Value $SourcePlace.$prop
+    }
+
+    if ($PlaceParams.Count -gt 0) {
+        Set-Place -Identity $Target @PlaceParams
+    }
+
+    Write-Host "Finished configuring $Target" -ForegroundColor Green
+}</pre>
+    </div>
+  </section>
+
+  <!-- STEP 13 -->
+  <section id="step13">
+    <h2><span class="num">13</span>Verify the clones (5 independent checks)</h2>
+    <p class="stepmeta">Tooling: PowerShell 7 &middot; Owner: Cloud Engineer</p>
+    <p>Trust, but verify. Run each of these individually against the <code class="inline">$Targets</code> array from step 12 and eyeball the output — each confirms one dimension matched the template.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #8 — Verify identity (UPN = SMTP) &amp; capacity<span class="ps">PS 7</span></div>
+<pre>$Targets | ForEach-Object {
+    Get-Mailbox -Identity $_ |
+    Select-Object DisplayName, UserPrincipalName, PrimarySmtpAddress, RecipientTypeDetails, ResourceCapacity
+}</pre>
+    </div>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #9 — Verify calendar processing matches the template<span class="ps">PS 7</span></div>
+<pre>$Targets | ForEach-Object {
+    Get-CalendarProcessing -Identity $_ |
+    Select-Object Identity, AutomateProcessing, BookingWindowInDays, MaximumDurationInMinutes, AllowRecurringMeetings, ProcessExternalMeetingMessages
+}</pre>
+    </div>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #10 — Verify time zone (should be Pacific Standard Time)<span class="ps">PS 7</span></div>
+<pre>$Targets | ForEach-Object {
+    Get-MailboxRegionalConfiguration -Identity $_ |
+    Select-Object Identity, TimeZone
+}</pre>
+    </div>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #11 — Set MTREnabled = $true on every room<span class="ps">PS 7</span></div>
+<pre># Keep $false ONLY if a room is a bookable mailbox with no Teams Rooms device installed.
+$Rooms = @(
+  "Shure_Conference_RoomA@yourtenant.onmicrosoft.com",
+  "Microsoft_Express_Install_2@yourtenant.onmicrosoft.com",
+  "LogiLounge_Express_Install@yourtenant.onmicrosoft.com",
+  "LogiLounge_Rally_Board@yourtenant.onmicrosoft.com",
+  "LogiLounge_Conference@yourtenant.onmicrosoft.com",
+  "LogiLounge_Main@yourtenant.onmicrosoft.com"
+)
+
+foreach ($Room in $Rooms) {
+    Set-Place -Identity $Room -MTREnabled $true
+}</pre>
+    </div>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #12 — Verify password policy, license &amp; usage location<span class="ps">PS 7</span></div>
+<pre>$Targets | ForEach-Object {
+    Get-MgUser -UserId $_ -Property UserPrincipalName,PasswordPolicies,UsageLocation,AssignedLicenses |
+    Select-Object UserPrincipalName, PasswordPolicies, UsageLocation,
+      @{Name="LicenseCount";Expression={@($_.AssignedLicenses).Count}}
+}</pre>
+    </div>
+  </section>
+
+  <!-- STEP 14 -->
+  <section id="step14">
+    <h2><span class="num">14</span>Sync the Teams Rooms Pro portal inventory</h2>
+    <p class="stepmeta">Portal: Teams Rooms Pro Management portal &middot; Owner: Cloud Engineer</p>
+    <p>In the <strong>Teams Rooms Pro Management portal</strong>, go to <strong>Settings &rarr; Planning &rarr; Inventory</strong> and click <strong>Sync</strong>. Give it time — in my run the five new accounts took roughly <strong>10–15 minutes</strong> to populate. This is what surfaces the rooms for Pro management and remote access.</p>
+  </section>
+
+  <!-- STEP 15 -->
+  <section id="step15">
+    <h2><span class="num">15</span>Standardize the room passwords</h2>
+    <p class="stepmeta">Tooling: PowerShell 7 (Microsoft Graph) &middot; Owner: Cloud Engineer</p>
+    <p>Step 12 prompted you for an initial password. Now set the working password and ensure <code class="inline">forceChangePasswordNextSignIn = $false</code> so Jon never hits a forced-change wall at the device.</p>
+
+    <div class="code-card">
+      <div class="bar">PowerShell #13 — Set the room-account passwords<span class="ps">PS 7</span></div>
+<pre>Connect-MgGraph -Scopes "User-PasswordProfile.ReadWrite.All","User.ReadWrite.All"
+
+$Rooms = @(
+  "Microsoft_Express_Install_2@yourtenant.onmicrosoft.com",
+  "LogiLounge_Express_Install@yourtenant.onmicrosoft.com",
+  "LogiLounge_Rally_Board@yourtenant.onmicrosoft.com",
+  "LogiLounge_Conference@yourtenant.onmicrosoft.com",
+  "LogiLounge_Main@yourtenant.onmicrosoft.com"
+)
+
+$NewPassword = "Enter new password here"   # Use a strong value; prefer a secret store
+
+foreach ($Room in $Rooms) {
+    Update-MgUser -UserId $Room -PasswordProfile @{
+        password = $NewPassword
+        forceChangePasswordNextSignIn = $false
+    }
+
+    Write-Host "Password updated for $Room" -ForegroundColor Green
+}</pre>
+    </div>
+    <div class="callout danger">
+      <span class="label">Demo vs. production</span>
+      <p>In the lab these were demo devices, so a single shared password across rooms made the onsite handoff frictionless. <strong>In production, generate a unique strong password per room</strong>, pull it from a secret manager rather than hardcoding <code class="inline">$NewPassword</code>, and rotate after the event. Always pair this with the MFA exclusion from step 9 — a strong password plus a non-interactive-auth exclusion is the supported posture.</p>
+    </div>
+    <div class="callout tip">
+      <span class="label">Pre-flight the login yourself</span>
+      <p>Before handing anything off, <strong>manually sign into each account once</strong> to confirm the password works <em>and</em> that MFA is genuinely bypassed. Five minutes here saves a frantic phone call from the show floor.</p>
+    </div>
+  </section>
+
+  <!-- STEP 16 -->
+  <section id="step16">
+    <h2><span class="num">16</span>Optional: booking auto-reply message</h2>
+    <p class="stepmeta">Portal: Exchange Admin Center &middot; Owner: Cloud Engineer</p>
+    <p>A nice touch for a partner-facing demo: when someone books the room, send a branded confirmation. In the <strong>Exchange Admin Center &rarr; Resources</strong>, find the account, then <strong>Booking &rarr; Manage booking settings</strong>, and add a message. For the Logitech rooms I used:</p>
+    <div class="callout tip">
+      <span class="label">Example auto-reply</span>
+      <p>“Your meeting has been scheduled with the TD SYNNEX/Logitech Microsoft Teams Room.”</p>
+    </div>
+    <p>(The Shure room gets the equivalent TD SYNNEX/Shure message.)</p>
+  </section>
+
+  <!-- STEP 17 -->
+  <section id="step17">
+    <h2><span class="num">17</span>Send the credentials to your onsite techs</h2>
+    <p class="stepmeta">The handoff moment &middot; Owner: Cloud Engineer &rarr; Onsite Tech</p>
+    <p>This is the handoff. Everything the cloud side owns is now done and verified. Send Jon the six usernames and their password(s), and stay reachable for follow-up. Here’s the note that goes with it:</p>
+    <div class="callout hand">
+      <span class="label">The handoff message to Jon</span>
+      <p>“GM Jon — here are the 6 resource accounts for the Android MTR devices for InfoComm. I used the same password for each (sent separately). Each room has Teams Rooms Pro, is excluded from MFA, time zone is Pacific, and Intune AOSP enrollment is ready. <strong>Please reach out when the MTR Pro license is no longer needed so I can spin them down.</strong> Ping me if you hit any issues.”</p>
+    </div>
+    <div class="callout warn">
+      <span class="label">Be on standby</span>
+      <p>Show-floor networks are unpredictable. Be ready for follow-ups: a device that won’t pull a compliance policy, a captive-portal Wi-Fi quirk, or a sign-in that needs the dynamic group to re-evaluate. The pre-flight in step 15 minimizes these, but plan to be reachable during install windows.</p>
+    </div>
+  </section>
+
+  <!-- STEP 18 -->
+  <section id="step18">
+    <h2><span class="num">18</span>Delegate Jon’s admin rights (some least privilege 😉)</h2>
+    <p class="stepmeta">Portal: Entra ID + Teams Rooms Pro portal &middot; Owner: Cloud Engineer</p>
+    <p>So Jon can self-serve changes from the <strong>Teams Rooms Pro portal</strong> and <strong>Teams Admin Center</strong> — and read Intune/Entra — he gets a scoped set of roles rather than Global Admin. His own <strong>user</strong> account (not a resource account) also joins meetings to record/transcribe the on-floor demos, which is how action items make it back to the team for partner and customer follow-ups.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Where</th><th>Role granted to Jon</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="4">Entra ID</td><td>Teams Administrator</td><td>Manage Teams + devices config</td></tr>
+          <tr><td>Teams Devices Administrator</td><td>Manage the MTR device fleet</td></tr>
+          <tr><td>Global Reader</td><td>Read-only visibility across the tenant</td></tr>
+          <tr><td>Teams Reader</td><td>Read Teams settings/reports</td></tr>
+          <tr><td rowspan="2">Teams Rooms Pro portal</td><td>Teams Rooms Pro Manager</td><td>Manage rooms in the Pro portal</td></tr>
+          <tr><td>Remote Access Role</td><td>Remote into devices for support</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip">
+      <span class="label">Jon’s account prerequisites</span>
+      <p>Jon’s admin/user account needs <strong>Microsoft 365 E5 + Teams + Copilot</strong>. The E5/Teams licensing is what lets him join, record, and transcribe the demo meetings on-site — turning a hardware demo into a pipeline of follow-up opportunities.</p>
+    </div>
+  </section>
+
+  <hr class="div">
+
+  <!-- VERIFY -->
+  <section id="verify">
+    <h2>Sign-in test &amp; post-deployment verification</h2>
+    <p>Two checks bookend the deployment — one before Jon arrives, one after he’s done.</p>
+    <h3>Before: the Teams Rooms sign-in test</h3>
+    <p>Run Microsoft’s <strong><a href="https://testconnectivity.microsoft.com/tests/TeamsMTRDeviceSignIn/input" target="_blank" rel="noopener">Teams Rooms sign-in test</a></strong> against each resource account to confirm it’s configured for a successful sign-on. This is where I discovered the <strong>Workload Identities license</strong> dependency for MFA exclusion (see step 9) — far better to catch it here than on the floor.</p>
+    <h3>After: confirm device-group enrollment</h3>
+    <p>Once Jon has deployed all six, go back to the <code class="inline">MTRoA_Devices</code> security group and <strong>verify that all six Android MTR devices enrolled into it</strong> after sign-in, so your Android MTR policies are actually targeting them. If you added “Shure” manufacturer logic to your grouping, confirm the Shure Intellimix Bar Pro landed alongside the five Logitech/MTRoA devices.</p>
+    <div class="callout hand">
+      <span class="label">Closing the loop</span>
+      <p>The deployment isn’t “done” when the devices light up — it’s done when (a) all six are in the device group, (b) policies show as applied/compliant, and (c) Jon confirms each room joins a test meeting cleanly. Then, when the event wraps, spin the Pro licenses down as promised.</p>
+    </div>
+  </section>
+
+  <hr class="div">
+
+  <section>
+    <h2>The takeaway: the handoff <em>is</em> the deliverable</h2>
+    <p>The PowerShell is reusable. The portal clicks are repeatable. But the thing that actually makes a six-device show-floor deployment succeed is the <strong>discipline of the handoff</strong> — perfecting one template, cloning it deterministically, pre-flighting every sign-in, scoping the onsite tech’s access, and staying reachable. When the Cloud Engineer does that work invisibly up front, the onsite technician gets to look like a hero on the floor. That’s the goal every time.</p>
+    <p>If you’re standing up Android Teams Rooms at scale — for an event or a building rollout — I hope this saves you a few of the calls I’ve learned to head off in advance.</p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3>Cross-referenced Microsoft &amp; event documentation</h3>
+    <ul class="refs">
+      <li>Deploy Microsoft Teams Rooms — <a href="https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-deploy" target="_blank" rel="noopener">learn.microsoft.com/microsoftteams/rooms/rooms-deploy</a></li>
+      <li>Deploy Teams Rooms on Android &amp; Teams panels with Intune (AOSP) — <a href="https://learn.microsoft.com/en-us/microsoftteams/devices/mtra-panels-deploy" target="_blank" rel="noopener">learn.microsoft.com/microsoftteams/devices/mtra-panels-deploy</a></li>
+      <li>AOSP Device Management migration guide — <a href="https://learn.microsoft.com/en-us/microsoftteams/rooms/android-migration-guide" target="_blank" rel="noopener">learn.microsoft.com/microsoftteams/rooms/android-migration-guide</a></li>
+      <li>Teams Rooms licensing (Pro vs Basic) — <a href="https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-licensing" target="_blank" rel="noopener">learn.microsoft.com/microsoftteams/rooms/rooms-licensing</a></li>
+      <li>Conditional Access &amp; compliance for Teams Rooms — <a href="https://learn.microsoft.com/en-us/microsoftteams/rooms/conditional-access-and-compliance-for-devices" target="_blank" rel="noopener">learn.microsoft.com/microsoftteams/rooms/conditional-access-and-compliance-for-devices</a></li>
+      <li>Teams Rooms sign-in test — <a href="https://testconnectivity.microsoft.com/tests/TeamsMTRDeviceSignIn/input" target="_blank" rel="noopener">testconnectivity.microsoft.com</a></li>
+      <li>InfoComm 2026 (June 17–19, Las Vegas) — <a href="https://www.infocommshow.org/" target="_blank" rel="noopener">infocommshow.org</a></li>
+    </ul>
+    <p class="fineprint">Written by Mark Layton, Solutions Architect III — Cloud Engineering. Shared via The Avail Group, Inc. Tenant names, room aliases, and passwords in this article are placeholders for demonstration; replace with your own values and never publish real credentials. Verify all steps against current Microsoft documentation, which changes over time.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          ok ? resolve() : reject(new Error("copy command failed"));
+        } catch (err) {
+          document.body.removeChild(ta);
+          reject(err);
+        }
+      });
+    }
+
+    function wireCard(card) {
+      var pre = card.querySelector("pre");
+      var bar = card.querySelector(".bar");
+      if (!pre || !bar) return;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "Copy";
+      btn.setAttribute("aria-label", "Copy code to clipboard");
+
+      btn.addEventListener("click", function () {
+        copyText(pre.textContent).then(function () {
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+        }).catch(function () {
+          btn.textContent = "Press Ctrl+C";
+        });
+        window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 2000);
+      });
+
+      bar.classList.add("has-copy");
+      bar.appendChild(btn);
+    }
+
+    function init() {
+      var cards = document.querySelectorAll(".code-card");
+      for (var i = 0; i < cards.length; i++) {
+        wireCard(cards[i]);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+</body>
+</html>
