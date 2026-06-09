@@ -2,6 +2,7 @@ Deploying 6 Android Microsoft Teams Rooms for InfoComm 2026
 A step-by-step field guide for standing up six Android-based Microsoft Teams Rooms (MTR) devices — a mix of Shure and Logitech hardware — using Teams Rooms Pro, Microsoft Intune, and Microsoft Entra ID, then handing off a clean, MFA-ready deployment package to the onsite technician at InfoComm 2026 (June 17–19, 2026, Las Vegas Convention Center).
 🔗 Live guide: https://discgolfer78.github.io/TeamsRoomsAndroid/
 ---
+
 What this covers
 This guide follows a real-world deployment from the Cloud Engineering side all the way through the onsite handoff — the central theme being how the cloud-side configuration makes the show-floor install fast and friction-free.
 18 sequential steps spanning the Microsoft 365 Admin Center, Exchange Online, Microsoft Entra admin center, Microsoft Intune admin center, and the Teams Rooms Pro Management portal.
